@@ -55,9 +55,12 @@ run_once <- function(n, dX, dZ, betaX_true, betaZ_true,
                      sigma = 1, eta, T, rho = 0.25) {
   Sigma0 <- diag(dX + dZ)
   kdim <- min(dX, dZ)
-  # PRESERVED from the uploaded script: only one coordinate pair is correlated.
-  Sigma0[kdim, dX + kdim] <- rho
-  Sigma0[dX + kdim, kdim] <- rho
+  
+  for(i in 1:kdim){
+    Sigma0[i, dX+ i] <- rho
+    Sigma0[dX + i, i] <- rho
+  }
+  
 
   L <- chol(Sigma0)
   W <- matrix(rnorm(n * (dX + dZ)), n, dX + dZ) %*% L
@@ -81,22 +84,23 @@ run_once <- function(n, dX, dZ, betaX_true, betaZ_true,
   fit_int <- algorithm3_dp_regression_split(
     Y, X, Z, eps1 = eps1, delta1 = delta1,
     eps2 = eps2, delta2 = delta2,
-    T = T, eta = eta, R0 = 1.5,
+    T = T, eta = eta, R0 = 1.3,
     CbetaX = CbetaX, CbetaZ = CbetaZ
   )
   fit_asym1 <- dp_regression_asym_server1_first(
     Y, X, Z, eps1 = eps1, delta1 = delta1,
     eps2 = eps2, delta2 = delta2,
-    T = T, eta = eta, R0 = 1.2, Rz_x = 1.5,
+    T = T, eta = eta, R0 = 1.3, Rz_x = 2,
     CbetaX = CbetaX, CbetaZ = CbetaZ
   )
   fit_asym2 <- dp_regression_asym_server2_first(
     Y, X, Z, eps1 = eps1, delta1 = delta1,
     eps2 = eps2, delta2 = delta2,
-    T = T, eta = eta, R0 = 1.2, Rx_y_z_cross = 1.5,
+    T = T, eta = eta, R0 = 1.3, Rx_y_z_cross = 10,
     CbetaX = CbetaX, CbetaZ = CbetaZ
   )
 
+  
   sq_error <- function(fit) {
     sum((fit$betaX_hat - betaX_true)^2) +
       sum((fit$betaZ_hat - betaZ_true)^2)
@@ -111,18 +115,20 @@ run_grid <- function(grid, nrep = 50L, seed = 1L, verbose = TRUE) {
   set.seed(seed)
   out <- vector("list", nrow(grid) * nrep)
   row_i <- 1L
+  betaX_true <- make_beta(dX_choice)
+  betaZ_true <- make_beta(dZ_choice)
+  
   for (k in seq_len(nrow(grid))) {
     g <- grid[k, ]
     # As in the previously supplied run_grid(), coefficients are fixed
     # across replications within a tuning cell, not across tuning cells.
-    betaX_true <- make_beta(g$dX)
-    betaZ_true <- make_beta(g$dZ)
+    
     if (verbose) {
       cat(sprintf("cell %d/%d: eta=%.2f, T=%d\n",
                   k, nrow(grid), g$eta, g$T))
     }
     for (r in seq_len(nrep)) {
-      set.seed(seed + 1000L * k + r)
+      set.seed(seed + r)
       errors <- run_once(
         n = g$n, dX = g$dX, dZ = g$dZ,
         betaX_true = betaX_true, betaZ_true = betaZ_true,

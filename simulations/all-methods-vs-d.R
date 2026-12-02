@@ -84,7 +84,7 @@ estimate_once <- function(dat, betaX_true, betaZ_true,
   if(method == "non-int"){
     fit <- algorithm2_dp_regression_split(Y, X, Z, eps1 = eps1, delta1 = delta1,
                                           eps2 = eps2, delta2 = delta2, T = T/2, eta = eta,
-                                          R0 = 1.2, R1 = 1.2,
+                                          R0 = 1.3, R1 = 1.3,
                                           CbetaX = sqrt(sum(betaX_true^2)), 
                                           CbetaZ = sqrt(sum(betaZ_true^2))
     )

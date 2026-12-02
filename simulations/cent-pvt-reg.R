@@ -91,7 +91,7 @@ algorithm6_dp_regression <- function(Y, X, Z,
     blk_X <- seq(1:n)
     resid_X <- as.numeric(XZ %*% betaXZ) - Y[blk_X]
     
-    R_x_yz <- 2 #quantile(abs(resid_X),.9)
+    R_x_yz <- 2 
     resid_X_c <- clip_scalar(resid_X, R_x_yz)
     grad_sum <- colSums(XZ[blk_X, , drop = FALSE] * resid_X_c)/(2*T)
     
